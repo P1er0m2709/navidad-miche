@@ -20,6 +20,7 @@ const MES_DICIEMBRE = 11; // 0 = enero ... 11 = diciembre
 // Claves de persistencia en localStorage
 const STORAGE_ABIERTOS = 'adviento_michella_abiertos';
 const STORAGE_ESTADO = 'adviento_michella_estado';
+const STORAGE_MUSICA = 'adviento_michella_musica';
 
 // Estado global en memoria
 const appState = {
@@ -759,6 +760,7 @@ function abrirModalDia(dia) {
       // ignore
     }
   });
+  reanudarMusicaTrasMultimedia();
   body.innerHTML = '';
 
   // Navegación entre días ya desbloqueados
@@ -798,6 +800,7 @@ function cerrarModalDia() {
   modal.hidden = true;
   document.body.classList.remove('modal-open');
   appState.diaActualModal = null;
+  reanudarMusicaTrasMultimedia();
 }
 
 // Helper para crear cupones interactivos persistentes (Días 3, 6, 13, 15, 20)
@@ -1277,6 +1280,7 @@ function construirContenidoDia(dia, contenedor) {
       });
 
       audioEl.addEventListener('play', () => {
+        pausarMusicaPorMultimedia();
         playToggle.textContent = 'Pausar audio';
         noteEl.textContent = 'Reproduciendo nota de voz de Piero...';
       });
@@ -1291,6 +1295,7 @@ function construirContenidoDia(dia, contenedor) {
       audioEl.addEventListener('ended', () => {
         playToggle.textContent = 'Escuchar de nuevo';
         noteEl.textContent = '¡Gracias por escucharme, Dulzura!';
+        reanudarMusicaTrasMultimedia();
       });
 
       audioEl.addEventListener(
@@ -1691,6 +1696,7 @@ function construirContenidoDia(dia, contenedor) {
       });
 
       videoEl.addEventListener('play', () => {
+        pausarMusicaPorMultimedia();
         if (playToggle) playToggle.textContent = 'Pausar video';
       });
 
@@ -1702,6 +1708,7 @@ function construirContenidoDia(dia, contenedor) {
 
       videoEl.addEventListener('ended', () => {
         if (playToggle) playToggle.textContent = 'Ver de nuevo';
+        reanudarMusicaTrasMultimedia();
       });
 
       playToggle?.addEventListener('click', async () => {
@@ -2738,6 +2745,169 @@ function generarYDescargarPostal() {
 }
 
 // ============================================================================
+// 16B. MÚSICA AMBIENTAL DE FONDO (CONTROL FLOTANTE Y PAUSA INTELIGENTE)
+// ============================================================================
+const bgMusicState = {
+  audio: null,
+  boton: null,
+  pausadaPorMultimedia: false,
+  errorCarga: false,
+  autoInicioPendiente: false,
+};
+
+function leerPreferenciaMusica() {
+  try {
+    return localStorage.getItem(STORAGE_MUSICA);
+  } catch {
+    return null;
+  }
+}
+
+function guardarPreferenciaMusica(valor) {
+  try {
+    localStorage.setItem(STORAGE_MUSICA, valor);
+  } catch {
+    // ignore
+  }
+}
+
+function actualizarBotonMusica(sonando) {
+  const btn = bgMusicState.boton;
+  if (!btn) return;
+  btn.textContent = sonando ? '🎵 Música: ON' : '🔇 Música: OFF';
+  btn.setAttribute('aria-pressed', sonando ? 'true' : 'false');
+  btn.classList.toggle('is-playing', sonando);
+}
+
+function pausarMusicaPorMultimedia() {
+  const audio = bgMusicState.audio;
+  if (!audio || bgMusicState.errorCarga) return;
+  if (!audio.paused) {
+    bgMusicState.pausadaPorMultimedia = true;
+    audio.pause();
+    actualizarBotonMusica(false);
+  }
+}
+
+function reanudarMusicaTrasMultimedia() {
+  const audio = bgMusicState.audio;
+  if (!audio || bgMusicState.errorCarga || !bgMusicState.pausadaPorMultimedia) return;
+  bgMusicState.pausadaPorMultimedia = false;
+
+  if (leerPreferenciaMusica() === 'off') {
+    actualizarBotonMusica(false);
+    return;
+  }
+
+  audio
+    .play()
+    .then(() => {
+      actualizarBotonMusica(true);
+    })
+    .catch(() => {
+      actualizarBotonMusica(false);
+    });
+}
+
+function iniciarMusicaFondo() {
+  const audio = document.getElementById('bg-music');
+  const boton = document.getElementById('bg-music-toggle');
+  if (!audio || !boton) return;
+
+  bgMusicState.audio = audio;
+  bgMusicState.boton = boton;
+  audio.volume = 0.25;
+
+  const removerListenersAutoInicio = () => {
+    if (!bgMusicState.autoInicioPendiente) return;
+    bgMusicState.autoInicioPendiente = false;
+    document.removeEventListener('click', intentarAutoInicio);
+    document.removeEventListener('touchstart', intentarAutoInicio);
+  };
+
+  function intentarAutoInicio(evento) {
+    if (bgMusicState.errorCarga || leerPreferenciaMusica() === 'off') {
+      removerListenersAutoInicio();
+      return;
+    }
+
+    const objetivo = evento.target instanceof Element ? evento.target : null;
+    if (objetivo && objetivo.closest('#bg-music-toggle')) {
+      return;
+    }
+    if (
+      objetivo &&
+      objetivo.closest('#dia10-audio, #audio-play-toggle, #dia19-video, #video-play-toggle')
+    ) {
+      return;
+    }
+
+    if (!audio.paused) {
+      removerListenersAutoInicio();
+      return;
+    }
+
+    audio
+      .play()
+      .then(() => {
+        guardarPreferenciaMusica('on');
+        actualizarBotonMusica(true);
+        removerListenersAutoInicio();
+      })
+      .catch(() => {
+        // Si el navegador aún bloquea el autoplay, se volverá a intentar en el siguiente toque o con el botón.
+      });
+  }
+
+  audio.addEventListener('error', () => {
+    bgMusicState.errorCarga = true;
+    boton.hidden = true;
+    removerListenersAutoInicio();
+    console.warn('No se pudo cargar la música ambiental en assets/musica-fondo.mp3.');
+  });
+
+  audio.addEventListener('play', () => {
+    if (!bgMusicState.errorCarga) {
+      actualizarBotonMusica(true);
+    }
+  });
+
+  audio.addEventListener('pause', () => {
+    actualizarBotonMusica(false);
+  });
+
+  boton.addEventListener('click', () => {
+    if (bgMusicState.errorCarga) return;
+    removerListenersAutoInicio();
+    bgMusicState.pausadaPorMultimedia = false;
+
+    if (audio.paused) {
+      audio
+        .play()
+        .then(() => {
+          guardarPreferenciaMusica('on');
+          actualizarBotonMusica(true);
+        })
+        .catch(() => {
+          actualizarBotonMusica(false);
+        });
+    } else {
+      audio.pause();
+      guardarPreferenciaMusica('off');
+      actualizarBotonMusica(false);
+    }
+  });
+
+  actualizarBotonMusica(false);
+
+  if (leerPreferenciaMusica() !== 'off') {
+    bgMusicState.autoInicioPendiente = true;
+    document.addEventListener('click', intentarAutoInicio);
+    document.addEventListener('touchstart', intentarAutoInicio, { passive: true });
+  }
+}
+
+// ============================================================================
 // 17. INICIALIZACIÓN DE LA APLICACIÓN
 // ============================================================================
 function inicializarApp() {
@@ -2746,6 +2916,7 @@ function inicializarApp() {
   iniciarNieve();
   renderizarCalendario();
   iniciarContadorRegresivo();
+  iniciarMusicaFondo();
 
   // Reinicio secreto de progreso al hacer doble clic en "Dulzura" (solo activo si PERMITIR_RESET_DULZURA === true)
   if (PERMITIR_RESET_DULZURA) {
