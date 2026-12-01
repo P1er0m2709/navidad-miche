@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calendario de Adviento para Michella (Diciembre 2026)</title>
+    <meta
+      name="description"
+      content="Calendario de adviento interactivo navideño creado por Piero para Michella (Dulzura) con 25 sorpresas, cartas, cupones y minijuegos para diciembre de 2026."
+    />
+    <meta
+      property="og:title"
+      content="Calendario de Adviento para Michella (Diciembre 2026)"
+    />
+    <meta
+      property="og:description"
+      content="Calendario de adviento interactivo navideño creado por Piero para Michella (Dulzura) con 25 sorpresas, cartas, cupones y minijuegos para diciembre de 2026."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0B6B72" />
+
+    <!-- Tipografías: Fraunces (editorial cálida), Plus Jakarta Sans (cuerpo limpio) y JetBrains Mono (cifras tabulares) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Lienzo de nieve animada suave en el fondo -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+    <!-- Lienzo de confeti festivo para celebraciones -->
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Guirnalda sutil de luces navideñas en la parte superior -->
+    <div class="garland-wrapper" aria-hidden="true">
+      <svg
+        class="garland-svg"
+        viewBox="0 0 1440 68"
+        preserveAspectRatio="none"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M0 10 Q120 48 240 16 T480 18 T720 18 T960 18 T1200 16 T1440 12"
+          stroke="rgba(248, 250, 252, 0.22)"
+          stroke-width="1.6"
+          fill="none"
+        />
+        <!-- Focos alternados en blanco nieve y turquesa luminoso -->
+        <g class="garland-bulbs">
+          <circle class="bulb bulb-snow" cx="72" cy="29" r="4.5" />
+          <circle class="bulb bulb-teal" cx="156" cy="31" r="4.5" />
+          <circle class="bulb bulb-snow" cx="240" cy="18" r="4.5" />
+          <circle class="bulb bulb-teal" cx="324" cy="8" r="4.5" />
+          <circle class="bulb bulb-snow" cx="408" cy="14" r="4.5" />
+          <circle class="bulb bulb-teal" cx="492" cy="22" r="4.5" />
+          <circle class="bulb bulb-snow" cx="576" cy="31" r="4.5" />
+          <circle class="bulb bulb-teal" cx="660" cy="24" r="4.5" />
+          <circle class="bulb bulb-snow" cx="744" cy="15" r="4.5" />
+          <circle class="bulb bulb-teal" cx="828" cy="9" r="4.5" />
+          <circle class="bulb bulb-snow" cx="912" cy="15" r="4.5" />
+          <circle class="bulb bulb-teal" cx="996" cy="23" r="4.5" />
+          <circle class="bulb bulb-snow" cx="1080" cy="30" r="4.5" />
+          <circle class="bulb bulb-teal" cx="1164" cy="21" r="4.5" />
+          <circle class="bulb bulb-snow" cx="1248" cy="12" r="4.5" />
+          <circle class="bulb bulb-teal" cx="1332" cy="10" r="4.5" />
+          <circle class="bulb bulb-snow" cx="1400" cy="15" r="4.5" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="page-shell">
+      <!-- Barra superior limpia -->
+      <nav class="top-bar" aria-label="Navegación principal">
+        <a href="#inicio" class="brand-wordmark">Adviento · Michella</a>
+        <div class="top-nav-links">
+          <a href="#calendario" class="nav-link">Las 25 casillas</a>
+          <a href="#progreso" class="nav-link">Nuestro avance</a>
+          <button
+            type="button"
+            id="sound-toggle-btn"
+            class="nav-link nav-link-btn"
+            aria-pressed="true"
+            title="Activar o silenciar campanitas navideñas"
+          >
+            Sonido: Activo
+          </button>
+        </div>
+        <button type="button" id="open-today-btn" class="btn-primary-sm">
+          Sorpresa de hoy
+        </button>
+      </nav>
+
+      <!-- Cabecera / Hero romántico -->
+      <header id="inicio" class="hero-section">
+        <div class="hero-copy">
+          <p class="hero-kicker">
+            De Piero para Michella <span aria-hidden="true">·</span> Diciembre 2026
+          </p>
+          <h1 class="hero-title">
+            Calendario de Adviento para mi <em id="hero-dulzura">Dulzura</em>
+          </h1>
+          <p class="hero-lead">
+            Veinticinco pequeños rincones de diciembre hechos pensando en ti:
+            cartas, nuestra música, vales secretos, recuerdos y algunos juegos
+            para acompañarte hasta Navidad.
+          </p>
+        </div>
+
+        <figure class="hero-illustration">
+          <div class="snoopy-frame">
+            <img
+              src="assets/snoopy-header.png"
+              alt="Snoopy navideño con gorro rojo y bufanda turquesa"
+              class="snoopy-img"
+              referrerpolicy="no-referrer"
+              data-fallback="header"
+            />
+          </div>
+          <figcaption class="hero-caption">
+            Una sorpresa nueva cada mañana de diciembre
+          </figcaption>
+        </figure>
+      </header>
+
+      <!-- Panel de estado: Contador regresivo antes del 1 de dic o Resumen de avance en diciembre -->
+      <section id="progreso" class="status-strip" aria-live="polite">
+        <!-- Contador regresivo (visible antes del 1 de diciembre de 2026) -->
+        <div id="countdown-panel" class="countdown-panel" hidden>
+          <div class="countdown-intro">
+            <div class="countdown-art">
+              <img
+                src="assets/snoopy-tree.png"
+                alt="Snoopy decorando el árbol navideño"
+                class="snoopy-mini-img"
+                referrerpolicy="no-referrer"
+                data-fallback="tree"
+              />
+            </div>
+            <div>
+              <h2 id="countdown-heading" class="status-heading">Falta poquito para abrir el Día 1, Dulzura</h2>
+              <p id="countdown-subtext" class="status-subtext">
+                La primera casilla se desbloquea automáticamente a la medianoche del 1 de diciembre de 2026.
+              </p>
+            </div>
+          </div>
+
+          <div class="countdown-grid" role="timer" aria-label="Tiempo restante para el 1 de diciembre de 2026">
+            <div class="countdown-unit">
+              <span id="cd-days" class="countdown-num">00</span>
+              <span class="countdown-label">Días</span>
+            </div>
+            <div class="countdown-sep" aria-hidden="true">:</div>
+            <div class="countdown-unit">
+              <span id="cd-hours" class="countdown-num">00</span>
+              <span class="countdown-label">Horas</span>
+            </div>
+            <div class="countdown-sep" aria-hidden="true">:</div>
+            <div class="countdown-unit">
+              <span id="cd-minutes" class="countdown-num">00</span>
+              <span class="countdown-label">Min</span>
+            </div>
+            <div class="countdown-sep" aria-hidden="true">:</div>
+            <div class="countdown-unit">
+              <span id="cd-seconds" class="countdown-num">00</span>
+              <span class="countdown-label">Seg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumen de avance del calendario -->
+        <div class="progress-panel">
+          <div class="progress-meta">
+            <div>
+              <h2 class="progress-title">Nuestro recorrido de diciembre</h2>
+              <p id="date-context-text" class="progress-subtitle">
+                Evaluando fecha del calendario...
+              </p>
+            </div>
+            <p class="progress-counter">
+              <strong id="opened-count">0</strong> de 25 sorpresas abiertas
+            </p>
+          </div>
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="25"
+            aria-valuenow="0"
+            id="progress-bar-track"
+          >
+            <div id="progress-bar-fill" class="progress-fill"></div>
+          </div>
+          <div class="legend-row" aria-label="Significado de los estados de cada casilla">
+            <span class="legend-item">
+              <span class="legend-symbol legend-locked" aria-hidden="true"></span>
+              Bloqueada (próximamente)
+            </span>
+            <span class="legend-sep" aria-hidden="true">·</span>
+            <span class="legend-item">
+              <span class="legend-symbol legend-ready" aria-hidden="true"></span>
+              Disponible para abrir
+            </span>
+            <span class="legend-sep" aria-hidden="true">·</span>
+            <span class="legend-item">
+              <span class="legend-symbol legend-opened" aria-hidden="true"></span>
+              Ya abierta (vuelve cuando quieras)
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grilla principal de las 25 casillas -->
+      <main id="calendario" class="calendar-section">
+        <div class="section-header">
+          <h2 class="section-title">25 días contigo</h2>
+          <p class="section-note">
+            Toca cualquier casilla desbloqueada para descubrir su sorpresa. Una vez abierta, queda guardada para siempre.
+          </p>
+        </div>
+
+        <div
+          id="calendar-grid"
+          class="calendar-grid"
+          aria-label="Calendario de Adviento del 1 al 25 de diciembre"
+        >
+          <!-- Las 25 casillas se generan dinámicamente desde script.js -->
+        </div>
+      </main>
+
+      <!-- Pie de página cálido y discreto -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-brand-row">
+            <img
+              src="assets/snoopy-gift.png"
+              alt="Snoopy abrazando un regalo turquesa"
+              class="footer-snoopy"
+              referrerpolicy="no-referrer"
+              data-fallback="gift"
+            />
+            <div class="footer-copy">
+              <p class="footer-dedication">
+                Hecho con todo mi cariño por Piero para Michella (Dulzura).
+              </p>
+              <p class="footer-meta">
+                Diciembre 2026 <span aria-hidden="true">·</span> Con cariño eterno
+              </p>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Modal principal de contenido del día -->
+    <div
+      id="day-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      hidden
+    >
+      <div class="modal-surface" role="document">
+        <header class="modal-header">
+          <div class="modal-heading-group">
+            <p id="modal-kicker" class="modal-kicker">Día 1 · Diciembre 2026</p>
+            <h2 id="modal-title" class="modal-title">Título del día</h2>
+          </div>
+          <button
+            type="button"
+            id="modal-close-btn"
+            class="modal-close-btn"
+            aria-label="Cerrar sorpresa"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+
+        <div id="modal-body" class="modal-body">
+          <!-- Contenido interactivo de cada día -->
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" id="modal-prev-btn" class="btn-ghost">
+            ← Día anterior
+          </button>
+          <button type="button" id="modal-done-btn" class="btn-secondary">
+            Volver al calendario
+          </button>
+          <button type="button" id="modal-next-btn" class="btn-ghost">
+            Día siguiente →
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Toast amigable para avisos y casillas bloqueadas -->
+    <div id="toast-region" class="toast-region" aria-live="assertive" aria-atomic="true"></div>
+
+    <!-- ======================================================================= -->
+    <!-- DÍA 25: BLOQUE EDITABLE PARA EL MENSAJE FINAL PERSONALIZADO DE PIERO    -->
+    <!-- ======================================================================= -->
+    <template id="mensaje-final-dia25">
+      <!-- AQUÍ VA TU MENSAJE FINAL PERSONALIZADO -->
+      <p>
+        Mi querida Michella, mi dulzura: llegamos al 25 de diciembre y no sabes
+        la alegría que me dio pensar, escribir y programar cada una de estas 25
+        casillas solo para sacarte una sonrisa cada mañana.
+      </p>
+      <p>
+        Gracias por este 2026 tan bonito, por haber coincidido en junio en el
+        Británico, por esa primera heladería, por las risas jugando Overcooked,
+        por tu paciencia infinita y por hacerme sentir tan afortunado de tenerte
+        en mi vida. Incluso en los días de distancia, siempre lograste que te
+        sintiera cerquita. Eres la mejor casualidad de mi vida, pensar que ya
+        son mas de dos años contigo me llena de alegría y esperanza de que sean
+        muchos más. Nunca dudes del gran amor que te tengo mi niña, siempre seré
+        feliz de ser el chico que alegre tus días, alumbre tus noches y sea 
+        amado por ti. El primer día te conté que estas fechas eran muy especiales
+        para mi, porque se sentía un calor diferente en cada corazón. Hoy reafirmo
+        lo que dije en ese momento, porque estoy seguro que tu corazón y el mío
+        arden con el mismo fuego del amor, me alegra compartir contigo mi mes
+        favorito del año, porque tu eres mi persona favorita en el mundo entero.
+      </p>
+      <p>
+        Deseo que esta Navidad esté llena de paz, abrazos y momentos felices
+        para ti y tu familia. Y deseo con todo el corazón que el 2027 nos regale
+        aún más tardes juntos, más paseos, más bailes y mil razones nuevas para
+        seguir eligiéndonos. ¡Feliz Navidad, Dulzura! Te amo muchísimo.
+      </p>
+      <!-- FIN DE TU MENSAJE FINAL PERSONALIZADO -->
+    </template>
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

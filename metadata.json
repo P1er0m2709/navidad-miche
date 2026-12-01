@@ -1,0 +1,6 @@
+{
+  "name": "Calendario de Adviento para Michella (Diciembre 2026)",
+  "description": "Calendario de adviento interactivo navideño creado por Piero para Michella (Dulzura) con 25 sorpresas, cartas, cupones y minijuegos para diciembre de 2026.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
